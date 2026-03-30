@@ -40,7 +40,7 @@ func Load() (Config, error) {
 		TenantMode:            strings.ToLower(getEnv("TENANT_MODE", "subdomain")),
 		TenantHeader:          getEnv("TENANT_HEADER", "X-Tenant"),
 		TenantKey:             getEnv("TENANT_KEY", ""),
-		ConfigSyncIntervalSec: getIntEnv("CONFIG_SYNC_INTERVAL_SEC", 60),
+		ConfigSyncIntervalSec: getIntEnv("CONFIG_SYNC_INTERVAL_SEC", 0),
 		DBPath:                getEnv("DB_PATH", "./bridge.db"),
 		PrintTimeoutMS:        getIntEnv("PRINT_TIMEOUT_MS", 3000),
 		PrintRetries:          getIntEnv("PRINT_RETRIES", 3),
@@ -60,9 +60,6 @@ func Load() (Config, error) {
 	}
 	if cfg.PrintRetries <= 0 {
 		return Config{}, fmt.Errorf("PRINT_RETRIES must be > 0")
-	}
-	if cfg.ConfigSyncIntervalSec <= 0 {
-		return Config{}, fmt.Errorf("CONFIG_SYNC_INTERVAL_SEC must be > 0")
 	}
 	return cfg, nil
 }

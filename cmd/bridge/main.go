@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/joho/godotenv"
 	"local_printer/internal/backend"
 	"local_printer/internal/config"
 	"local_printer/internal/escpos"
@@ -22,6 +23,9 @@ import (
 )
 
 func main() {
+	// Carga .env si existe (en producción se pueden usar vars de entorno directamente)
+	_ = godotenv.Load()
+
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{}))
 
 	cfg, err := config.Load()
@@ -82,16 +86,22 @@ func main() {
 }
 
 func startConfigSyncLoop(syncService *service.ConfigSyncService, logger *slog.Logger, interval time.Duration) {
+	if interval <= 0 {
+		logger.Info("config_sync_disabled", "event", "config_sync", "status", "disabled", "details", "CONFIG_SYNC_INTERVAL_SEC=0, sync deshabilitado")
+		return
+	}
+
 	go func() {
+		// Sync inicial al arrancar
 		if err := syncService.Sync(context.Background()); err != nil {
-			logger.Error("config_sync_failed", "event", "config_sync", "status", "failed", "error", err.Error())
+			logger.Warn("config_sync_failed", "event", "config_sync", "status", "failed", "error", err.Error())
 		}
 
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
 		for range ticker.C {
 			if err := syncService.Sync(context.Background()); err != nil {
-				logger.Error("config_sync_failed", "event", "config_sync", "status", "failed", "error", err.Error())
+				logger.Warn("config_sync_failed", "event", "config_sync", "status", "failed", "error", err.Error())
 			}
 		}
 	}()

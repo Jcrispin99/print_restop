@@ -109,7 +109,7 @@ func (s *PrintService) ProcessLocalPrint(ctx context.Context, req model.LocalPri
 		}
 	}
 
-	_ = s.repo.UpsertPrintJob(ctx, req.PrintRef, payloadHash, "processing", nil)
+	_ = s.repo.UpsertPrintJob(context.Background(), req.PrintRef, payloadHash, "processing", nil)
 
 	routes, err := s.repo.GetProductStationRoutes(ctx)
 	if err != nil {
@@ -214,7 +214,8 @@ func (s *PrintService) ProcessLocalPrint(ctx context.Context, req model.LocalPri
 	if !response.Success {
 		status = "failed"
 	}
-	if err := s.repo.UpsertPrintJob(ctx, req.PrintRef, payloadHash, status, &response); err != nil {
+	if err := s.repo.UpsertPrintJob(context.Background(), req.PrintRef, payloadHash, status, &response); err != nil {
+
 		s.logger.Error("persist_print_job_failed",
 			"event", "idempotency_upsert",
 			"print_ref", req.PrintRef,

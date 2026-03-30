@@ -1,0 +1,16 @@
+# Binario compilado
+bridge
+bridge.exe
+
+# Base de datos local
+*.db
+
+# Variables de entorno
+.env
+
+# Certificados mkcert (nunca subir al repo)
+*.pem
+
+# Logs
+logs/
+*.log
